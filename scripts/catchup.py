@@ -3,7 +3,7 @@
 Every section has a tag at its start and end (c1-s3-start, c1-s3-end), and every practice lesson a tag before and after
 it (c1-1-4-2-before). The tags live in the course's template repository, not in your copy.
 
-    python3 scripts/catchup.py --list              # the tags you can catch up to
+    python3 scripts/catchup.py --list              # the tags you can catch up to, in the order of the course
     python3 scripts/catchup.py c1-s3-start         # files as at that tag
 
 It overwrites only files that the tag has; it never deletes a file. Every file of yours that it replaces and that
@@ -18,7 +18,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-TEMPLATE = "https://github.com/termidy/incidentdesk.git"  # the course template (to confirm before publishing)
+TEMPLATE = "https://github.com/termidy/incidentdesk.git"  # the course template
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -31,8 +31,12 @@ def git(*args: str, check: bool = True) -> str:
 
 def fetch_tags() -> list[str]:
     git("fetch", "--quiet", "--no-tags", TEMPLATE, "+refs/tags/c1-*:refs/catchup/c1-*")
-    refs = git("for-each-ref", "--format=%(refname:strip=2)", "refs/catchup/").split()
-    return sorted(refs)
+    return git("for-each-ref", "--sort=creatordate", "--format=%(refname:strip=2)", "refs/catchup/").split()
+
+
+def titles() -> str:
+    line = "%(align:18)%(refname:strip=2)%(end)%(if:equals=tag)%(objecttype)%(then)%(contents:subject)%(else)Section 1, start%(end)"
+    return git("for-each-ref", "--sort=creatordate", f"--format={line}", "refs/catchup/").rstrip()
 
 
 def catch_up(tag: str) -> None:
@@ -49,6 +53,9 @@ def catch_up(tag: str) -> None:
             replaced += 1
     git("checkout", ref, "--", ".")
     print(f"Files as at {tag}: {len(files)}; {replaced} of yours replaced" + (f", saved in {backup}" if replaced else ""))
+    owners = ROOT / ".github" / "CODEOWNERS"
+    if owners.exists() and "@your-github-handle" in owners.read_text():
+        print("Put your GitHub username in place of @your-github-handle in .github/CODEOWNERS.")
     print("Review with git status, then commit and push.")
 
 
@@ -57,7 +64,7 @@ def main() -> None:
         sys.exit(__doc__)
     tags = fetch_tags()
     if sys.argv[1] == "--list":
-        print("\n".join(tags) or "No tags yet.")
+        print(titles() or "No tags yet.")
         return
     if sys.argv[1] not in tags:
         sys.exit(f"No tag {sys.argv[1]}. See: python3 scripts/catchup.py --list")

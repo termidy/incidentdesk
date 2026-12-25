@@ -28,8 +28,12 @@ This repository is the template of the course. You work in your own copy:
 3. Check that everything is ready: `python3 doctor.py`.
 
 Behind? `python3 scripts/catchup.py --list` shows the tags of every section and practice lesson, and
-`python3 scripts/catchup.py c1-s3-start` puts your files where they are at that point. No access to Copilot cloud agent?
-`artifacts/` has the session logs, plans and pull requests of the recorded runs.
+`python3 scripts/catchup.py c1-s3-start` puts your files where they are at that point. Your own versions are saved in
+`.backup/` first. It changes files only: issues, pull requests, rulesets, secrets and environments stay as they are in
+your copy. If you now have `.github/CODEOWNERS`, put your GitHub username there in place of `@your-github-handle`.
+
+No access to Copilot cloud agent? `artifacts/` has the finished files of the practice lessons and the table of the tags.
+The recorded issues, pull requests and session logs are in https://github.com/termidy/demosoft-incidentdesk-v2.
 
 `data/demo/` is a seeded export of DemoSoft's incidents (`scripts/make_demo_data.py`); `mcp/incidentdesk_mcp.py` is the
 read-only IncidentDesk MCP server the agents use.
